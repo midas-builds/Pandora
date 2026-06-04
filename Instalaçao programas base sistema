@@ -1,0 +1,997 @@
+
+Pandora Trading Hermes System   senha:change_me_strong_password  senha:postgres
+
+Então agora vamos deixar sua stack organizada da forma MAIS prática pro seu cenário real.
+
+# Estrutura FINAL recomendada
+
+```text id="n6f3l0"
+~/Pandora/
+├── bots/
+│   ├── rust-collector/
+│   └── rust-executor/
+│
+├── ml-engine/
+│   ├── venv/
+│   ├── app/
+│   ├── models/
+│   └── logs/
+│
+├── hermes/
+│   ├── venv/
+│   ├── app/
+│   ├── memory/
+│   ├── configs/
+│   └── logs/
+│
+├── grpc/
+│   ├── proto/
+│   ├── generated/
+│   └── services/
+│
+├── shared/
+│   ├── json/
+│   ├── cache/
+│   └── utils/
+│
+├── redis/
+├── postgres/
+├── scripts/
+├── logs/
+├── backups/
+└── temp/
+```
+
+---
+
+# Observação IMPORTANTE sobre permissões
+
+Na Home:
+
+# você NÃO precisará ajustar permissões especiais na maioria dos casos.
+
+Mas recomendo:
+
+```bash id="sl4v3m"
+chmod -R 755 ~/Pandora
+```
+
+E para logs/configs sensíveis:
+
+```bash id="8t49db"
+chmod -R 700 ~/Pandora/hermes/configs
+```
+
+---
+
+# Ordem IDEAL completa de instalação
+
+# 1) Atualizar sistema
+
+```bash id="q1gv93"
+sudo apt update && sudo apt upgrade -y
+```
+
+---
+
+# 2) Dependências gerais
+
+```bash id="wecbz3"
+sudo apt install -y \
+build-essential \
+curl \
+wget \
+git \
+unzip \
+tar \
+gcc \
+g++ \
+make \
+cmake \
+pkg-config \
+software-properties-common \
+apt-transport-https \
+ca-certificates \
+gnupg \
+htop \
+btop \
+nvtop \
+net-tools \
+ffmpeg
+```
+
+---
+
+# 3) Dependências Python build
+
+```bash id="8x9v4g"
+sudo apt install -y \
+libssl-dev \
+zlib1g-dev \
+libbz2-dev \
+libreadline-dev \
+libsqlite3-dev \
+llvm \
+libncursesw5-dev \
+xz-utils \
+tk-dev \
+libxml2-dev \
+libxmlsec1-dev \
+libffi-dev \
+liblzma-dev
+```
+
+---
+
+# 4) Instalar Rust
+
+[Rustup Official](https://rustup.rs?utm_source=chatgpt.com)
+
+```bash id="b2n3d8"
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+
+Depois:
+
+```bash id="x9w0m6"
+source $HOME/.cargo/env
+```
+
+Verificar:
+
+```bash id="j7x4we"
+rustc --version
+cargo --version
+```
+
+---
+
+# 5) Instalar Pyenv
+
+[Pyenv Github](https://github.com/pyenv/pyenv?utm_source=chatgpt.com)
+
+```bash id="v0nd7j"
+curl https://pyenv.run | bash
+```
+
+---
+
+# 6) Configurar Pyenv
+
+Abra:
+
+```bash id="m2z0r1"
+nano ~/.bashrc
+```
+
+Adicionar NO FINAL:
+
+```bash id="5wr0s2"
+export PYENV_ROOT="$HOME/.pyenv"
+[[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
+eval "$(pyenv init - bash)"
+```
+
+Aplicar:
+
+```bash id="1d0d7z"
+source ~/.bashrc
+```
+
+---
+
+# 7) Instalar Python 3.11
+
+```bash id="0tb5iw"
+pyenv install 3.11.9
+```
+
+Definir global:
+
+```bash id="i7db5q"
+pyenv global 3.11.9
+```
+
+Verificar:
+
+```bash id="s7o0zy"
+python --version
+```
+
+---
+
+# 8) Criar estrutura Pandora
+
+```bash id="4j4g5v"
+mkdir -p \
+~/Pandora/bots \
+~/Pandora/ml-engine \
+~/Pandora/hermes \
+~/Pandora/grpc \
+~/Pandora/shared \
+~/Pandora/logs \
+~/Pandora/backups \
+~/Pandora/temp
+```
+
+---
+
+# 9) Estrutura detalhada
+
+```bash id="d5v7zi"
+mkdir -p \
+~/Pandora/ml-engine/{venv,app,models,logs} \
+~/Pandora/hermes/{venv,app,memory,configs,logs} \
+~/Pandora/grpc/{proto,generated,services} \
+~/Pandora/shared/{json,cache,utils}
+```
+
+---
+
+# 10) Instalar PostgreSQL
+
+PostgreSQL
+
+```bash id="z9x9y5"
+sudo apt install postgresql postgresql-contrib -y
+```
+
+Ativar:
+
+```bash id="x3f0i6"
+sudo systemctl enable postgresql
+sudo systemctl start postgresql
+```
+
+---
+
+# 11) Instalar Redis
+
+Redis
+
+```bash id="8ll9s9"
+sudo apt install redis-server -y
+```
+
+Ativar:
+
+```bash id="v7v0my"
+sudo systemctl enable redis-server
+sudo systemctl start redis-server
+```
+
+---
+
+# 12) Instalar Node.js + PM2
+
+Node.js
+PM2
+
+```bash id="3kn5io"
+sudo apt install nodejs npm -y
+```
+
+```bash id="h1u5j7"
+sudo npm install -g pm2
+```
+
+---
+
+# 13) Instalar gRPC
+
+# Dependências Python
+
+```bash id="k6x8x4"
+pip install grpcio grpcio-tools protobuf
+```
+
+# Dependências Rust
+
+```bash id="i7v8f8"
+cargo install cargo-watch
+```
+
+No `Cargo.toml` depois(nos Bot Rust ~/Pandora/bots/rust-executor/Cargo.toml, ou:
+~/Pandora/bots/rust-collector/Cargo.toml):
+
+```toml id="92u4h0"
+tonic = "0.11"
+prost = "0.12"
+tokio = { version = "1", features = ["full"] }
+```
+
+---
+
+# 14) Instalar Hermes
+
+# NÃO use curl pipe bash.
+
+Melhor:
+
+```bash id="z4w0v6"
+cd ~/Pandora/hermes
+git clone URL_DO_HERMES app
+```
+
+---
+
+# 15) Criar venv Hermes
+
+```bash id="u3h6du"
+cd ~/Pandora/hermes
+python -m venv venv
+```
+
+Ativar:
+
+```bash id="k2v6p0"
+source venv/bin/activate
+```
+
+Atualizar pip:
+
+```bash id="y6r0d1"
+pip install -U pip wheel setuptools
+```
+
+Instalar requirements:
+
+```bash id="k0y7j4"
+pip install -r app/requirements.txt
+```
+
+---
+
+# 16) ML Engine separado
+
+```bash id="z2e5o4"
+cd ~/Pandora/ml-engine
+python -m venv venv
+source venv/bin/activate
+pip install -U pip wheel setuptools
+```
+
+Depois:
+
+```bash id="q6r7e7"
+pip install pandas numpy scikit-learn xgboost lightgbm
+```
+
+---
+
+# 17) PM2 Hermes
+
+PM2
+
+```bash id="v0u3u2"
+cd ~/Pandora/hermes
+source venv/bin/activate
+pm2 start app/main.py --interpreter python3 --name hermes
+```
+
+Salvar:
+
+```bash id="l7w8l7"
+pm2 save
+```
+
+Startup:
+
+```bash id="x4k4k0"
+pm2 startup
+```
+
+---
+
+# 18) PM2 ML Engine
+
+```bash id="u9h7m2"
+cd ~/Pandora/ml-engine
+source venv/bin/activate
+pm2 start app/main.py --interpreter python3 --name ml-engine
+```
+
+---
+
+# 19) Bots Rust
+
+Rust eu deixaria via:
+
+# systemd
+
+Porque:
+
+* são críticos
+* rápidos
+* baixo overhead
+* mais robustos
+
+---
+
+# Organização inteligente
+
+## Hermes
+
+Responsável por:
+
+* gestão
+* lógica
+* orquestração
+* contexto
+* ajuste de parâmetros
+
+---
+
+## ML Engine
+
+Responsável por:
+
+* previsão
+* sinais
+* modelos
+* feature engineering
+
+---
+
+## Rust Executor
+
+Responsável por:
+
+* execução REAL
+* baixa latência
+* segurança operacional
+
+---
+
+# Outra recomendação MUITO importante
+
+## Crie um `.env`
+
+Exemplo:
+
+```text id="l9q0f7"
+~/Pandora/.env
+```
+
+Pra:
+
+* chaves
+* APIs
+* configs
+* Redis URL
+* PostgreSQL URL
+
+E:
+
+# nunca hardcode isso no código.
+
+---
+
+# Resultado final
+
+Você terá:
+
+* arquitetura modular
+* separação limpa
+* menos conflitos Python
+* Hermes organizado
+* PM2 estável
+* Redis rápido
+* PostgreSQL robusto
+* gRPC eficiente
+* Rust rápido
+* sistema escalável sem virar bagunça.
+
+
+
+#########  Para ATUALIZAR HERMES AGENT  #########
+
+
+Existem 3 formas principais de atualizar o [Hermes Agent Github](https://github.com/NousResearch/hermes-agent?utm_source=chatgpt.com) no seu setup.
+No seu caso, uma delas é claramente a melhor.
+
+# A MELHOR pro seu cenário
+
+# → Git Pull + UV Sync
+
+Porque você:
+
+* clonou manualmente o repo
+* usa UV
+* quer controle
+* quer estabilidade
+* quer preservar configs
+
+Então seu fluxo ideal será:
+
+---
+
+# Método recomendado (padrão)
+
+## 1) Entrar na pasta
+
+```bash id="t4x9m1"
+cd ~/Pandora/hermes/app
+```
+
+---
+
+## 2) Verificar mudanças locais
+
+```bash id="f8n2v5"
+git status
+```
+
+Se aparecer:
+
+```text id="j3w7k0"
+working tree clean
+```
+
+ótimo.
+
+---
+
+## 3) Atualizar repo
+
+```bash id="u6r1p8"
+git pull
+```
+
+---
+
+## 4) Atualizar dependências
+
+```bash id="m9v4c2"
+uv sync
+```
+
+Isso:
+
+* atualiza libs
+* sincroniza lockfile
+* corrige deps novas
+
+---
+
+# Pronto.
+
+# Esse será seu update normal.
+
+---
+
+# Depois reiniciar PM2
+
+Se estiver usando PM2:
+
+```bash id="x2k5d9"
+pm2 restart hermes
+```
+
+---
+
+# Fluxo completo futuro
+
+Então no dia a dia será:
+
+```bash id="d7m0q4"
+cd ~/Pandora/hermes/app
+git pull
+uv sync
+pm2 restart hermes
+```
+
+---
+
+# MUITO importante
+
+# NÃO rode setup-hermes.sh novamente
+
+A menos que:
+
+* instalação quebre
+* dependências mudem drasticamente
+* versão major
+
+Porque ele:
+
+* recria venv
+* pode resetar coisas
+* reinstala tudo
+
+---
+
+# Outra recomendação MUITO importante
+
+## Faça backup do .env
+
+O mais importante do Hermes normalmente é:
+
+```text id="l0z8v3"
+.env
+```
+
+Então:
+
+```bash id="h4n7x6"
+cp .env ~/.hermes-env-backup
+```
+
+---
+
+# Outra dica forte
+
+## Fixar branch estável
+
+Veja branch:
+
+```bash id="p8m2w1"
+git branch
+```
+
+ou:
+
+```bash id="g5v9r7"
+git branch -a
+```
+
+---
+
+# Se quiser máxima estabilidade
+
+Você pode travar numa tag:
+
+```bash id="w1q6n4"
+git checkout tags/v0.14.0
+```
+
+Assim:
+
+* nada quebra
+* atualiza só quando quiser
+
+---
+
+# Melhor estratégia pro seu sistema real
+
+## NÃO atualize imediatamente.
+
+Faça:
+
+* espere 2~5 dias
+* veja issues no GitHub
+* depois atualize
+
+Porque agentes quebram MUITO rápido em versões novas.
+
+---
+
+# Melhor prática profissional
+
+## Tenha:
+
+```text id="v7p0d5"
+~/Pandora/hermes-stable
+```
+
+e:
+
+```text id="u2m8k1"
+~/Pandora/hermes-testing
+```
+
+Aí:
+
+* testa updates
+* não quebra produção
+
+---
+
+# Outra dica importante
+
+## Veja release notes
+
+Você já percebeu:
+
+```text id="e6v4w9"
+RELEASE_v0.14.0.md
+```
+
+Então antes de atualizar:
+
+```bash id="r3x7c0"
+cat RELEASE_v0.15.0.md
+```
+
+---
+
+# Como saber se precisa uv sync
+
+Se:
+
+* pyproject.toml mudou
+* uv.lock mudou
+
+ENTÃO:
+
+```bash id="c9z1m8"
+uv sync
+```
+
+é obrigatório.
+
+---
+
+# Atualização MAIS segura possível
+
+## Faça stash antes
+
+```bash id="n5r4k2"
+git stash
+git pull
+uv sync
+```
+
+---
+
+# E se der conflito
+
+Voltar versão:
+
+```bash id="q8w0p6"
+git reset --hard HEAD~1
+```
+
+---
+
+# Outra dica MUITO importante
+
+## Não edite arquivos internos do Hermes diretamente.
+
+Faça:
+
+* configs fora
+* wrappers
+* scripts externos
+
+Porque:
+
+# updates sobrescrevem alterações internas.
+
+---
+
+# Melhor forma de customizar
+
+Crie:
+
+```text id="y0n3k7"
+~/Pandora/scripts/
+```
+
+E coloque:
+
+* automações
+* launchers
+* integrações
+* wrappers
+
+fora do repo Hermes.
+
+---
+
+# Seu setup agora está MUITO bom pra updates
+
+Porque:
+
+* git clone manual
+* UV moderno
+* sem Docker pesado
+* sem Snap dependente
+* sem bagunça system-wide
+* separado na Home
+
+Isso facilita MUITO manutenção futura.
+
+
+
+deu isso:boss@boss-pc:~$ cd ~/Pandora/hermes/app
+boss@boss-pc:~/Pandora/hermes/app$ git status
+No ramo main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+boss@boss-pc:~/Pandora/hermes/app$ 
+
+
+
+Perfeito.
+Isso significa que:
+
+* o Git está funcionando corretamente
+* o repo foi clonado certo
+* você está na branch principal
+* não há arquivos modificados
+* o Hermes está sincronizado com o GitHub
+
+Então futuramente, quando sair versão nova, bastará:
+
+```bash id="j6r1w3"
+cd ~/Pandora/hermes/app
+git pull
+uv sync
+```
+
+E pronto.
+
+---
+
+# Seu estado atual é ideal:
+
+```text id="n3p8k5"
+working tree clean
+```
+
+Isso é EXATAMENTE o que você quer antes de atualizar.
+
+---
+
+# Agora vou te dar os comandos de manutenção real que você provavelmente vai usar bastante
+
+# Atualizar Hermes
+
+```bash id="q5v9m2"
+cd ~/Pandora/hermes/app
+git pull
+uv sync
+```
+
+---
+
+# Ver versão atual
+
+```bash id="u8x4d1"
+hermes --version
+```
+
+OU:
+
+```bash id="m1n7c8"
+uv run python cli.py --version
+```
+
+---
+
+# Ver commits novos antes de atualizar
+
+```bash id="f0r6k9"
+git fetch
+git log HEAD..origin/main --oneline
+```
+
+Muito útil.
+
+---
+
+# Ver mudanças nos arquivos
+
+```bash id="p7d2v4"
+git diff
+```
+
+---
+
+# Reverter alterações locais
+
+Se algum dia você modificar algo sem querer:
+
+```bash id="x4k8z0"
+git restore .
+```
+
+---
+
+# Voltar update problemático
+
+```bash id="y2w5m1"
+git reset --hard HEAD~1
+```
+
+---
+
+# Backup rápido antes de update grande
+
+```bash id="c9n3p7"
+cp -r ~/Pandora/hermes ~/Pandora/hermes-backup
+```
+
+---
+
+# Minha recomendação forte agora
+
+Como você está montando infraestrutura séria:
+
+# crie aliases de manutenção
+
+Abra:
+
+```bash id="t3m8v5"
+nano ~/.bashrc
+```
+
+Adicione:
+
+```bash id="w0k6r2"
+alias hermes-update='cd ~/Pandora/hermes/app && git pull && uv sync'
+
+alias hermes-start='cd ~/Pandora/hermes/app && hermes'
+
+alias hermes-status='cd ~/Pandora/hermes/app && hermes status'
+```
+
+Aplicar:
+
+```bash id="n8v1x9"
+source ~/.bashrc
+```
+
+---
+
+# Aí no dia a dia você usa:
+
+## Atualizar
+
+```bash id="r5d0m4"
+hermes-update
+```
+
+## Abrir
+
+```bash id="u7p3k1"
+hermes-start
+```
+
+## Status
+
+```bash id="g2x9v6"
+hermes-status
+```
+
+---
+
+# E sinceramente?
+
+Seu ambiente já está MUITO acima da média.
+
+Você já está usando:
+
+* UV
+* Rust
+* Redis
+* PostgreSQL
+* PM2
+* Hermes
+* Playwright
+* Ubuntu otimizado
+
+
+
+Atualizaçao da estrutura de pastas e arquivos:
+
+/home/boss/Pandora/backups
+/home/boss/Pandora/bots
+/home/boss/Pandora/grpc
+/home/boss/Pandora/hermes
+/home/boss/Pandora/logs
+/home/boss/Pandora/ml-engine
+/home/boss/Pandora/nginx
+/home/boss/Pandora/proxies
+/home/boss/Pandora/scripts
+/home/boss/Pandora/shared
+/home/boss/Pandora/temp
+/home/boss/Pandora/z Arquivos Temporarios de Instalaçao
+/home/boss/Pandora/.env
+/home/boss/Pandora/README.md
+
+
+
+

@@ -1,0 +1,132 @@
+Aqui está o exemplo prático de como devem ser essas duas estruturas de dados (o envio do Hermes e o retorno consolidado do conselho).
+1. JSON de Envio: Hermes para o Conselho (Payload Único)
+
+O Hermes vai gerar um JSON que contém os dados de mercado brutos vindos do seu ML Engine (regimes, features) e do Analista Técnico/Macro, além de carregar as instruções fixas que "enjaulam" o comportamento da IA.
+JSON
+
+{
+  "timestamp": "2026-05-26T13:05:00Z",
+  "asset": "BTCUSDT",
+  "timeframe": "M15",
+  "market_data": {
+    "current_price": 67250.50,
+    "market_regime": 3,
+    "regime_definition": "Bullish Momentum / High Volatility",
+    "ml_signals": {
+      "momentum_score": 0.82,
+      "breakout_probability": 0.74,
+      "rsi_14": 62.5,
+      "atr_14": 450.20
+    },
+    "macro_context": {
+      "funding_rate": 0.015,
+      "orderbook_imbalance": 0.12,
+      "recent_news_sentiment": "Positive"
+    }
+  },
+  "instructions": {
+    "system_prompt": "Você é um conselheiro especialista em trading quantitativo de cripto. Analise os dados brutos fornecidos e responda estritamente no formato JSON solicitado, sem texto adicional, saudações ou conversas.",
+    "analysis_questions": {
+      "q1_momentum": "Qual a probabilidade de exaustão do movimento atual nos próximos 60 minutos?",
+      "q2_context": "Qual o viés predominante para as próximas 1 a 4 velas de M15?",
+      "q3_risk": "Esta estrutura de preço possui uma relação risco/retorno viável baseado na volatilidade (ATR) atual?"
+    }
+  }
+}
+
+2. JSON de Resposta: O Conselho de volta para o Hermes
+
+Como cada IA vai responder de forma independente via API (Gemini, Claude, Qwen), a sua aplicação Python vai capturar essas respostas JSON individuais e organizá-las em um único mapa/dicionário estruturado para entregar ao Hermes.
+
+Aqui está o formato ideal e "enjaulado" que o Hermes vai ler para tomar a decisão final:
+JSON
+
+{
+  "timestamp": "2026-05-26T13:05:04Z",
+  "asset": "BTCUSDT",
+  "timeframe": "M15",
+  "council_responses": {
+    "gemini_context_expert": {
+      "verdict": "BUY",
+      "confidence": 0.85,
+      "answers": {
+        "q1_momentum": "Baixa. O momentum de alta está alinhado com o fluxo comprador institucional recente.",
+        "q2_context": "Bullish. Rompimento de consolidação com suporte no sentimento de notícias das últimas 2 horas.",
+        "q3_risk": "Sim. Alvo em 68.100 com stop abaixo da mínima da última vela de M15."
+      },
+      "justification_summary": "Forte confluência de sentimento macro positivo e fluxo no orderbook apoiando a continuidade da alta."
+    },
+    "claude_technical_expert": {
+      "verdict": "HOLD",
+      "confidence": 0.65,
+      "answers": {
+        "q1_momentum": "Moderada. O RSI em 62.5 ainda tem espaço, mas está se aproximando de zonas de resistência em H1.",
+        "q2_context": "Lateral/Alta. Provável teste de topo anterior antes de uma definição clara.",
+        "q3_risk": "Aceitável, mas conservador. A volatilidade medida pelo ATR exige um stop largo demais para o M15."
+      },
+      "justification_summary": "Preço esticado em curto prazo. Risco/retorno marginalmente aceitável devido à proximidade da resistência."
+    },
+    "qwen_coder_quant": {
+      "verdict": "BUY",
+      "confidence": 0.78,
+      "answers": {
+        "q1_momentum": "Baixa probabilidade de exaustão. O regime de mercado 3 valida a persistência da tendência.",
+        "q2_context": "Bullish. O breakout_probability de 74% estatisticamente favorece a continuação do movimento.",
+        "q3_risk": "Sim. O ATR atual permite um posicionamento técnico eficiente se o stop respeitar o desvio padrão do regime."
+      },
+      "justification_summary": "Dados matemáticos (Regime 3 + Breakout) suportam fortemente a continuidade do viés comprador."
+    }
+  }
+}
+
+Por que essa estrutura é ideal para o seu sistema?
+
+    Facilidade de Parsing no Rust: No seu executor em Rust, estruturas como essa mapeiam perfeitamente para structs usando a crate serde_json.
+
+    Cálculo de Score Simples: O Hermes pode ler council_responses.*.verdict e confidence em um loop rápido, aplicar os pesos e a reputação histórica de cada IA armazenada no Postgres, e calcular a média ponderada em microssegundos.
+
+    Sem Alucinação Textual: Como os campos de texto (answers e justification_summary) servem apenas para o seu log/banco de dados e não mudam a lógica do código, se uma IA "viajar" no texto, o verdict e a confidence continuam sendo dados numéricos e categóricos limpos que o bot consegue processar com segurança.
+
+Ótimo, com base em seus exemplos como seria a ordem de entrada do Hermes pro Bot Executor após ter ponderado tudo?
+
+Após o Hermes processar o JSON do conselho, aplicar os pesos de reputação histórica (armazenados no PostgreSQL) e cruzar o veredito com os dados do mercado, ele gerará uma instrução de execução definitiva.
+
+Essa ordem é enviada via Redis (geralmente usando o padrão Pub/Sub ou uma Queue) para o seu bot executor em Rust.
+
+Para manter a segurança máxima que você projetou, o JSON de ordem do Hermes não diz ao bot quanto comprar ou onde colocar o stop cegamente. Em vez disso, ele passa as variáveis de mercado e a direção, e o bot executor valida esses dados contra os guardrails fixos (mínimos e máximos) gravados direto no código Rust antes de enviar a ordem para a Bybit.
+
+Aqui está o exemplo prático do JSON que o Hermes enviará para o Executor:
+JSON
+
+{
+  "timestamp": "2026-05-26T13:05:05Z",
+  "strategy_id": "Hermes_Council_V1",
+  "action": "OPEN_LONG",
+  "asset": "BTCUSDT",
+  "exchange": "BYBIT",
+  "execution_parameters": {
+    "entry_type": "MARKET",
+    "trigger_price": 67250.50,
+    "stop_loss": 66800.00,
+    "take_profit": 68150.00,
+    "risk_percentage": 1.5
+  },
+  "metadata": {
+    "weighted_confidence": 0.81,
+    "council_consensus": "BUY (2/3)",
+    "market_regime": 3,
+    "hermes_decision_notes": "Aprovado. Viés técnico e macro alinhados. Stop loss posicionado abaixo do suporte dinâmico do ATR e validado pelo histórico de similaridade vetorial."
+  }
+}
+
+O que acontece no Bot Executor (Rust) ao receber este JSON?
+
+O seu código em Rust usará uma struct (via serde_json) para ler este payload e fará a checagem imediata dos seus guardrails de segurança:
+
+    Validação do Stop Loss (Risco Rígido): O Rust calcula a distância percentual entre o trigger_price (67.250,50) e o stop_loss (66.800,00). Se a distância for maior do que o limite máximo seguro que você programou para o dia a dia, o bot rejeita a ordem.
+
+    Validação do Tamanho da Posição (risk_percentage): O Rust verifica se o risco de 1.5% está dentro da faixa segura configurada (ex: entre 0.5% e 2% por trade). Se o Hermes sugerisse um risco exorbitante de 5% por alucinação, o executor abortaria a operação.
+
+    Execução de Baixa Latência: Passadas as validações dos guardrails na velocidade do Rust, o bot monta a requisição assinada da API da Bybit e dispara a ordem em milissegundos.
+
+Esse fluxo garante que o Hermes e o Conselho de IAs funcionem como a "mente estratégica", enquanto o bot em Rust atua como o "leão de chácara" altamente veloz e inflexível.
