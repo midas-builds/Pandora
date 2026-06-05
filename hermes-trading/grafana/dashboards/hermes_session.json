@@ -1,0 +1,33 @@
+{
+  "title": "Hermes — Session State",
+  "uid": "hermes-session",
+  "tags": ["hermes", "session"],
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Current Session",
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "timescaledb" },
+          "rawSql": "SELECT time, session_state FROM derived_metrics ORDER BY time DESC LIMIT 1",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Movement Energy",
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "timescaledb" },
+          "rawSql": "SELECT time, movement_energy FROM derived_metrics WHERE symbol='BTCUSDT' ORDER BY time DESC LIMIT 200",
+          "format": "time_series"
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 39,
+  "version": 1
+}

@@ -1,0 +1,84 @@
+{
+  "timestamp": "2026-05-21T22:00:27.646415",
+  "files_count": 125,
+  "by_type": {
+    ".md": 14,
+    ".yml": 2,
+    ".json": 5,
+    ".sql": 1,
+    ".py": 35,
+    ".sh": 4,
+    ".rs": 59,
+    ".toml": 3,
+    ".proto": 2
+  },
+  "issues": [
+    {
+      "file": "ml_engine/training/trainer.py",
+      "type": "todo",
+      "severity": "warning",
+      "description": "TODO: implement.\"\"\""
+    },
+    {
+      "file": "ml_engine/training/trainer.py",
+      "type": "todo",
+      "severity": "warning",
+      "description": "TODO: implement.\"\"\""
+    },
+    {
+      "file": "ml_engine/training/trainer.py",
+      "type": "todo",
+      "severity": "warning",
+      "description": "TODO: implement.\"\"\""
+    },
+    {
+      "file": "ml_engine/training/trainer.py",
+      "type": "todo",
+      "severity": "warning",
+      "description": "TODO: implement.\"\"\""
+    },
+    {
+      "file": "ml_engine/training/trainer.py",
+      "type": "todo",
+      "severity": "warning",
+      "description": "TODO: implement.\"\"\""
+    },
+    {
+      "file": "ml_engine/nexus/circuit_breaker.py",
+      "type": "todo",
+      "severity": "warning",
+      "description": "TODO: implement Circuit Breaker"
+    },
+    {
+      "file": "ml_engine/nexus/drift_detector.py",
+      "type": "todo",
+      "severity": "warning",
+      "description": "TODO: implement Drift Detector"
+    },
+    {
+      "file": "ml_engine/nexus/confidence_decay.py",
+      "type": "todo",
+      "severity": "warning",
+      "description": "TODO: implement Confidence Decay"
+    },
+    {
+      "file": "ml_engine/nexus/liquidity_scorer.py",
+      "type": "todo",
+      "severity": "warning",
+      "description": "TODO: implement Liquidity Scorer"
+    },
+    {
+      "file": "ml_engine/nexus/sentiment_scorer.py",
+      "type": "todo",
+      "severity": "warning",
+      "description": "TODO: Implement actual Haiku API call"
+    },
+    {
+      "file": "rust_executor/src/order/trailing_stop.rs",
+      "type": "todo",
+      "severity": "warning",
+      "description": "TODO: Implement actual trailing stop price check logic"
+    }
+  ],
+  "missing_components": []
+}

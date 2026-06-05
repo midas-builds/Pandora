@@ -1,0 +1,21 @@
+{
+  "title": "Hermes — Loss Autopsy",
+  "uid": "hermes-autopsy",
+  "tags": ["hermes", "autopsy"],
+  "panels": [
+    {
+      "id": 1,
+      "type": "table",
+      "title": "Recent Trades",
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "timescaledb" },
+          "rawSql": "SELECT opened_at, symbol, side, entry_price, exit_price, pnl_usd, close_reason, regime FROM trades WHERE NOT is_shadow ORDER BY opened_at DESC LIMIT 50",
+          "format": "table"
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 39,
+  "version": 1
+}

@@ -1,0 +1,33 @@
+{
+  "title": "Hermes — Correlations",
+  "uid": "hermes-correlations",
+  "tags": ["hermes", "correlations"],
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "VPIN (BTC / ETH / SOL)",
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "timescaledb" },
+          "rawSql": "SELECT time, symbol, vpin FROM microstructure_snapshots ORDER BY time DESC LIMIT 500",
+          "format": "time_series"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Aggressor Ratio",
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "timescaledb" },
+          "rawSql": "SELECT time, symbol, aggressor_ratio FROM microstructure_snapshots ORDER BY time DESC LIMIT 500",
+          "format": "time_series"
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 39,
+  "version": 1
+}

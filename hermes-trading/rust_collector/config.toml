@@ -1,0 +1,49 @@
+# ═══════════════════════════════════════════════════════════════
+# HERMES COLLECTOR — config.toml
+# ═══════════════════════════════════════════════════════════════
+# Valores substituíveis por variáveis de ambiente (.env)
+# Exemplo: DATABASE_URL sobrepoem db_url aqui
+
+[general]
+redis_url = "redis://127.0.0.1:6379"
+db_url    = "postgresql://hermes:password@localhost:5432/hermesdb"
+symbols   = ["BTCUSDT", "ETHUSDT", "SOLUSDT"]
+grpc_port = 50051
+
+[websocket]
+binance_ws         = "wss://fstream.binance.com/stream"
+bybit_ws           = "wss://stream.bybit.com/v5/public/linear"
+reconnect_delay_ms = 5000
+
+[pyth_feeds]
+BTC = "0xe62df6c8b4a85fe1a67db44dc12de5db330f7ac66b72dc658afedf0f4a415b43"
+ETH = "0xff61491a931112ddf1bd8147cd1b641375f79f5825126d665480874634fd0ace"
+SOL = "0xef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d"
+
+[chainlink_feeds]
+BTC_USD = "0xF4030086522a5bEEa4988F8cA5B36dbC97BeE88b"
+ETH_USD = "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419"
+
+[vpin.BTCUSDT]
+bucket_size_usd = 100000
+window_buckets  = 50
+
+[vpin.ETHUSDT]
+bucket_size_usd = 50000
+window_buckets  = 50
+
+[vpin.SOLUSDT]
+bucket_size_usd = 15000
+window_buckets  = 50
+
+[thresholds]
+chainlink_block_pct   = 1.0
+chainlink_alert_pct   = 0.5
+pyth_confidence_alert = 50.0
+conflict_high         = 0.30
+funding_extreme       = 0.04
+funding_pause_minutes = 30
+whale_min_usd         = 1000000
+
+[heartbeat]
+interval_ms = 5000

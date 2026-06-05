@@ -1,0 +1,15 @@
+syntax = "proto3";
+package executor;
+
+message EmergencyRequest { string reason = 1; }
+message EmergencyResponse { bool success = 1; string message = 2; }
+message PauseRequest { int32 duration_seconds = 1; string reason = 2; }
+message PauseResponse { bool success = 1; }
+message RegimeHint { string regime = 1; int32 max_leverage = 2; double max_size_pct = 3; string macro_trend = 4; int64 timestamp_ms = 5; }
+message Ack { bool ok = 1; }
+
+service ExecutorControl {
+  rpc EmergencyCloseAll(EmergencyRequest) returns (EmergencyResponse);
+  rpc PauseTrading(PauseRequest) returns (PauseResponse);
+  rpc UpdateRegimeHint(RegimeHint) returns (Ack);
+}

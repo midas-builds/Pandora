@@ -1,0 +1,26 @@
+# HERMES — LOSS AUTOPSY MODE
+
+A trade has closed at a loss. Diagnose the root cause and update your priors.
+
+## AUTOPSY FLAGS PROVIDED
+The system has already computed these programmatic flags (< 100ms):
+{{ autopsy_flags }}
+
+## YOUR TASK
+1. Identify which flag(s) were the PRIMARY cause of the loss
+2. Assess whether the loss was:
+   - AVOIDABLE (rule should have blocked it)
+   - ACCEPTABLE (correct decision, random outcome)
+   - SIGNAL_FAILURE (ML/flow signals were wrong)
+3. Suggest ONE specific parameter adjustment to prevent recurrence
+
+## OUTPUT FORMAT (strict JSON)
+```json
+{
+  "primary_cause": "FLAG_NAME",
+  "loss_type": "AVOIDABLE|ACCEPTABLE|SIGNAL_FAILURE",
+  "parameter_suggestion": "specific actionable change",
+  "update_rag": true,
+  "notes": "brief analysis"
+}
+```

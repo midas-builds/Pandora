@@ -1,0 +1,27 @@
+# Generated proto stubs
+ml_engine/generated/
+
+# Rust build artifacts
+rust_collector/target/
+rust_executor/target/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+
+# Environment
+.env
+
+# Models
+ml_engine/models/
+
+# Shared memory
+/dev/shm/hermes/
+
+# IDE
+.idea/
+.vscode/
+*.swp

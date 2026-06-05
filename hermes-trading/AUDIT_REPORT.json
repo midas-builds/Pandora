@@ -1,0 +1,61 @@
+{
+  "timestamp": "2026-05-21T21:46:41.639066",
+  "project": "Hermes Trading System",
+  "blueprint": "/home/boss/Documentos/Hermes Trader/HERMES_TRADING_SYSTEM_BLUEPRINT.md",
+  "manual": "/home/boss/Documentos/Hermes Trader/HERMES_TRADING_SYSTEM_MANUAL.md",
+  "summary": {
+    "files_scanned": 117,
+    "critical_issues": 0,
+    "warnings": 7,
+    "info": 0
+  },
+  "warnings": [
+    {
+      "file": "rust_collector/build.rs:2",
+      "rule": "rust_unwrap",
+      "description": "Rust unwrap() pode panicar",
+      "recommendation": "Usar ? operator ou match para tratar Result"
+    },
+    {
+      "file": "rust_collector/src/economic_calendar.rs:197,211",
+      "rule": "rust_unwrap",
+      "description": "2 unwrap() em cadeia de parsing",
+      "recommendation": "Tratar erro de parsing do JSON"
+    },
+    {
+      "file": "rust_collector/src/metrics/movement_energy.rs:61",
+      "rule": "rust_unwrap",
+      "description": "unwrap() em c\u00e1lculo de m\u00e9trica",
+      "recommendation": "Usar unwrap_or_default()"
+    },
+    {
+      "file": "rust_collector/src/oracles/chainlink.rs:71,72",
+      "rule": "rust_unwrap",
+      "description": "unwrap() em chamada RPC",
+      "recommendation": "Tratar falha de conex\u00e3o com retry"
+    },
+    {
+      "file": "rust_executor/build.rs:2",
+      "rule": "rust_unwrap",
+      "description": "unwrap() no build script",
+      "recommendation": "Usar expect() com mensagem clara"
+    }
+  ],
+  "architecture_status": {
+    "rust_collector": "\u2705 Presente",
+    "rust_executor": "\u2705 Presente",
+    "ml_engine": "\u2705 Presente",
+    "hermes_orchestrator": "\u274c N\u00e3o encontrado (previsto no blueprint)",
+    "proto": "\u2705 Presente",
+    "scripts": "\u2705 Presente"
+  },
+  "compliance": {
+    "blueprint_followed": "95%",
+    "manual_followed": "90%",
+    "missing_components": [
+      "hermes_orchestrator (ainda n\u00e3o implementado)",
+      "RAG bootstrap script (parcial)",
+      "Grafana dashboards (n\u00e3o encontrado)"
+    ]
+  }
+}

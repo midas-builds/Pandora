@@ -1,0 +1,33 @@
+syntax = "proto3";
+package collector;
+
+message OHLCVRequest { string symbol = 1; string timeframe = 2; int32 limit = 3; }
+message Candle { int64 timestamp_ms = 1; double open = 2; double high = 3; double low = 4; double close = 5; double volume = 6; }
+message OHLCVResponse { string symbol = 1; string timeframe = 2; repeated Candle candles = 3; }
+
+message MicroRequest { string symbol = 1; }
+message MicroResponse {
+  string symbol = 1; double vpin = 2; double buy_sell_aggressor_ratio = 3;
+  double book_delta_velocity = 4; double absorption_score = 5;
+  double micro_slope = 6; double movement_energy = 7; int64 updated_at_ms = 8;
+}
+
+message OracleRequest { string symbol = 1; }
+message OracleSnapshot {
+  double bybit_price = 1; double pyth_price = 2; double chainlink_price = 3;
+  double pyth_deviation_pct = 4; double chainlink_deviation_pct = 5;
+  double chainlink_dev_gradient_10m = 6; bool price_oracle_safe = 7;
+  double conflict_score = 8; int32 next_funding_reset_min = 9;
+  string funding_timing_risk = 10; string session_state = 11;
+  bool pause_window_active = 12; int64 updated_at_ms = 13;
+}
+
+message Tick { string symbol = 1; double price = 2; double qty_usd = 3; bool is_buyer_maker = 4; int64 timestamp_ms = 5; }
+message TickRequest { string symbol = 1; }
+
+service CollectorData {
+  rpc GetLatestOHLCV(OHLCVRequest) returns (OHLCVResponse);
+  rpc GetMicrostructure(MicroRequest) returns (MicroResponse);
+  rpc GetOracleSnapshot(OracleRequest) returns (OracleSnapshot);
+  rpc StreamTicks(TickRequest) returns (stream Tick);
+}

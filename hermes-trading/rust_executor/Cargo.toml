@@ -1,0 +1,33 @@
+[package]
+name    = "hermes-executor"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "hermes-executor"
+path = "src/main.rs"
+
+[dependencies]
+tokio              = { version = "1", features = ["full"] }
+tonic              = "0.11"
+prost              = "0.12"
+serde              = { version = "1", features = ["derive"] }
+serde_json         = "1"
+envy               = "0.4"
+tracing            = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+anyhow             = "1"
+thiserror          = "1"
+reqwest            = { version = "0.12", features = ["json", "rustls-tls"], default-features = false }
+chrono             = { version = "0.4",  features = ["serde"] }
+uuid               = { version = "1",    features = ["v4"] }
+redis              = { version = "0.25", features = ["tokio-comp", "aio"] }
+tokio-postgres     = { version = "0.7",  features = ["with-chrono-0_4"] }
+deadpool-postgres   = "0.12"
+dashmap            = "5"
+parking_lot        = "0.12"
+tokio-util = "0.7.18"
+
+[build-dependencies]
+tonic-build         = "0.11"
+protoc-bin-vendored = "3"

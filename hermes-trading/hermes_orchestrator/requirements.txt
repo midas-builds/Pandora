@@ -1,0 +1,35 @@
+# LLM
+anthropic==0.25.*
+openai==1.25.*          # compatible client for local Hermes via LiteLLM
+
+# Async HTTP
+httpx==0.27.*
+aiohttp==3.9.*
+
+# Redis
+redis[hiredis]==5.0.*
+
+# Vector DB
+chromadb==0.5.*
+
+# Embeddings
+sentence-transformers==2.7.*
+
+# NLP / Sentiment
+vaderSentiment==3.3.*
+
+# Database
+psycopg2-binary==2.9.*
+sqlalchemy==2.0.*
+
+# Utils
+python-dotenv==1.0.*
+pydantic==2.7.*
+structlog==24.1.*
+prometheus-client==0.20.*
+schedule==1.2.*
+
+# gRPC (for Executor commands)
+grpcio==1.63.*
+grpcio-tools==1.63.*
+protobuf==4.*
